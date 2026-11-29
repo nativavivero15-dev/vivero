@@ -121,7 +121,7 @@ const NO_PLANTAS = ["Macetas", "Sustratos y abonos", "Líquidos", "Parantes"];
 export const CATEGORIAS_SIN_FOTO = ["Macetas", "Sustratos y abonos", "Líquidos", "Parantes"];
 
 const productos: Plant[] = inventario
-  .filter((i) => !yaIncluidos.has(normalizar(i.nombre)))
+  .filter((i) => !yaIncluidos.has(normalizar(i.nombre)) && (i.categoria ?? "Otros") !== "Otros")
   .map((i): Plant => {
     const categoria = i.categoria ?? "Otros";
     const prices = [...i.precios].sort((a, b) => a - b);
@@ -153,7 +153,7 @@ export const bestSellers: Plant[] = masVendidos
   .filter((plant) => plant !== undefined);
 
 // Categorías con al menos un producto, en este orden (las nuevas del Excel van al final).
-const ORDEN_CATEGORIAS = ["Interior", "Flores y exterior", "Palmeras", "Frutales", "Aromáticas", "Macetas", "Sustratos y abonos", "Líquidos", "Parantes", "Otros"];
+const ORDEN_CATEGORIAS = ["Interior", "Flores y exterior", "Palmeras", "Frutales", "Aromáticas", "Macetas", "Sustratos y abonos", "Líquidos", "Parantes"];
 export const categories: string[] = [...new Set(catalogo.map((plant) => plant.category))].sort(
   (a, b) => (ORDEN_CATEGORIAS.indexOf(a) + 1 || 99) - (ORDEN_CATEGORIAS.indexOf(b) + 1 || 99),
 );
