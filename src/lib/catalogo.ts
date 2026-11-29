@@ -143,9 +143,9 @@ const productos: Plant[] = inventario
     };
   });
 
-// Todo el catálogo: primero las fotografiadas en el vivero, luego las de foto
-// referencial y al final los demás productos.
-export const catalogo: Plant[] = [...fotografiadas, ...deReferencia, ...productos];
+// Todo el catálogo: primero las fotografiadas en el vivero, luego los demás productos.
+// Las de foto referencial (internet) se excluyen del catálogo público.
+export const catalogo: Plant[] = [...fotografiadas, ...productos];
 
 // Top de ventas en su orden (solo las que se muestran en la web).
 export const bestSellers: Plant[] = masVendidos
