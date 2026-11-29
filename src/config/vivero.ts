@@ -14,13 +14,13 @@ export const vivero = {
   mensajeWhatsApp: "Hola, Vivero Nativa. Quisiera consultar sobre sus productos.",
 
   direccion: {
-    calle: "Casica - Poro Portón",
+    calle: "Casica - Paradero Portón",
     distrito: "Lurín",
     ciudad: "Lima",
     codigoPostal: "15823",
     pais: "PE",
     // Texto que se muestra en la web.
-    textoCompleto: "Casica - Poro Portón, Lurín 15823",
+    textoCompleto: "Casica - Paradero Portón, Lurín 15823",
   },
 
   horario: {
