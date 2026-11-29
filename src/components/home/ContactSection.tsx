@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { mapsUrl, vivero, whatsappUrl } from "../../config/vivero";
+import { analytics } from "../../lib/analytics";
 import { SECTION_IDS } from "../../lib/scroll";
 import { MapPinIcon, WhatsAppIcon } from "../ui/icons";
 import SocialLinks from "../ui/SocialLinks";
@@ -48,6 +49,7 @@ function ContactSection() {
             href={whatsappUrl()}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => analytics.whatsappClick("contact_section")}
             className="mt-8 inline-flex min-h-14 w-full items-center justify-center gap-3 rounded-full bg-crema px-7 text-base font-semibold text-bosque transition hover:-translate-y-0.5 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:w-auto"
           >
             <WhatsAppIcon className="h-5 w-5" />

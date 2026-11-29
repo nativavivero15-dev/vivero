@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { vivero } from "../../config/vivero";
+import { analytics } from "../../lib/analytics";
 import { useCart } from "../../lib/carrito";
 import { formatPrice } from "../../lib/formato";
 import { CloseIcon, MinusIcon, PlusIcon, TrashIcon, WhatsAppIcon } from "../ui/icons";
@@ -169,6 +170,7 @@ function CartDrawer() {
                 href={whatsappOrderUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => analytics.beginCheckout(total, count)}
                 className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2.5 rounded-full bg-bosque px-6 font-semibold text-crema transition hover:bg-hoja focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-green-800"
               >
                 <WhatsAppIcon className="h-5 w-5" />

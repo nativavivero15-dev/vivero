@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { vivero, whatsappUrl } from "../../config/vivero";
+import { analytics } from "../../lib/analytics";
 import { SECTION_IDS } from "../../lib/scroll";
 import { WhatsAppIcon } from "../ui/icons";
 import CartButton from "../cart/CartButton";
@@ -42,6 +43,7 @@ function Header() {
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Escríbenos por WhatsApp"
+            onClick={() => analytics.whatsappClick("header")}
             className="inline-flex h-11 min-w-11 items-center justify-center gap-2.5 rounded-full bg-bosque text-sm font-semibold text-crema transition hover:-translate-y-0.5 hover:bg-hoja focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-green-800 sm:px-5"
           >
             <WhatsAppIcon />
