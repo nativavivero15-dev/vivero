@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { whatsappUrl } from "../../config/vivero";
 import { masVendidos } from "../../data/plantas";
 import { findPlant } from "../../lib/catalogo";
+import { analytics } from "../../lib/analytics";
 import { formatPriceLabel } from "../../lib/formato";
 import { SECTION_IDS } from "../../lib/scroll";
 import type { Plant } from "../../types/plant";
@@ -140,6 +141,7 @@ function Hero() {
                 href={whatsappUrl()}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => analytics.whatsappClick("hero")}
                 className="inline-flex min-h-12 items-center gap-2 rounded-full bg-crema px-6 font-semibold text-bosque ring-1 ring-bosque/15 transition hover:ring-bosque/40 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-green-800"
               >
                 <WhatsAppIcon className="h-5 w-5" />

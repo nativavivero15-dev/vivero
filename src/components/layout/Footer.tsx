@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { mapsUrl, vivero, whatsappUrl } from "../../config/vivero";
+import { analytics } from "../../lib/analytics";
 import { SECTION_IDS } from "../../lib/scroll";
 import { WhatsAppIcon } from "../ui/icons";
 import SocialLinks from "../ui/SocialLinks";
@@ -70,7 +71,7 @@ function Footer() {
               </a>
             </li>
             <li>
-              <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer" className={`${footerLink} gap-2`}>
+              <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer" onClick={() => analytics.whatsappClick("pie_pagina")} className={`${footerLink} gap-2`}>
                 <WhatsAppIcon className="h-4 w-4" />
                 {vivero.telefonoVisible}
               </a>

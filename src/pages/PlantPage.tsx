@@ -6,6 +6,7 @@ import SizePicker from "../components/plant/SizePicker";
 import { CartIcon, DropIcon, SunIcon } from "../components/ui/icons";
 import { vivero } from "../config/vivero";
 import { usePageSeo } from "../hooks/usePageSeo";
+import { analytics } from "../lib/analytics";
 import { useCart } from "../lib/carrito";
 import { findPlant } from "../lib/catalogo";
 import { formatPrice, formatPriceLabel, productWhatsAppUrl } from "../lib/formato";
@@ -86,6 +87,7 @@ function PlantDetail({ plant }: { plant: Plant }) {
             href={productWhatsAppUrl(plant.name, size)}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => analytics.whatsappClick("ficha_planta", plant.name)}
             className="inline-flex min-h-12 items-center justify-center rounded-full border border-bosque px-6 py-3 text-center font-semibold text-bosque transition duration-200 hover:bg-bosque hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-green-800"
           >
             Comprar por WhatsApp

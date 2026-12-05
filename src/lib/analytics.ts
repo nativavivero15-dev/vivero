@@ -6,8 +6,12 @@ function track(event: string, params?: Record<string, unknown>) {
 }
 
 export const analytics = {
-  whatsappClick: (source: string) =>
-    track("whatsapp_click", { source }),
+  whatsappClick: (ubicacion: string, planta?: string) =>
+    track("clic_whatsapp", {
+      page_path: typeof window !== "undefined" ? window.location.pathname : "",
+      ubicacion,
+      ...(planta ? { planta } : {}),
+    }),
 
   addToCart: (plantName: string, price: number) =>
     track("add_to_cart", {
@@ -15,9 +19,6 @@ export const analytics = {
       value: price,
       items: [{ item_name: plantName, price }],
     }),
-
-  beginCheckout: (total: number, itemCount: number) =>
-    track("begin_checkout", { currency: "PEN", value: total, items: itemCount }),
 
   viewProduct: (plantName: string) =>
     track("view_item", { items: [{ item_name: plantName }] }),
