@@ -7,6 +7,8 @@
 // Para cambiar el formato del título de las plantas: productSeo().
 
 import { mapsUrl, redesSociales, vivero as datosVivero } from "../config/vivero.ts";
+import { blogPosts, type BlogPost } from "../data/blog.ts";
+import { paginasSeo, type PaginaSeo } from "../data/paginasSeo.ts";
 import type { Plant } from "../types/plant.ts";
 import { catalogo } from "./catalogo.ts";
 
@@ -25,7 +27,8 @@ export const HOME_KEYWORDS = [
   "vivero en Lima",
   "venta de plantas en Lima",
   "plantas de interior",
-  "plantas con envío a todo el Perú",
+  "plantas con envío a provincia",
+  "regalos corporativos con plantas",
 ].join(", ");
 
 export interface PageSeo {
@@ -34,7 +37,7 @@ export interface PageSeo {
   description: string;
   image: string;
   imageAlt: string;
-  type: "website" | "product";
+  type: "website" | "product" | "article";
   noindex?: boolean;
   jsonLd: Record<string, unknown>[];
 }
@@ -134,17 +137,13 @@ export function productSeo(plant: Plant): PageSeo {
             seller: { "@id": viveroId },
           };
 
-  // Nombre del producto al inicio (es lo que busca la gente). Google muestra unos
-  // 60 caracteres: se usa la versión más completa que quepa. Las macetas,
-  // sustratos, etc. no llevan "cuidados".
-  const cuidados = plant.esProducto ? "" : " y cuidados";
-  const title =
-    [
-      `${plant.name}: precio en Lima${cuidados} | ${SITE_NAME}`,
-      `${plant.name}: precio${cuidados} | ${SITE_NAME}`,
-    ].find((option) => option.length <= 60) ?? `${plant.name} | ${SITE_NAME}`;
-
+  // Formato SEO local: "Anturio Rojo en Lima | Vivero Nativa" (si supera 60 caracteres,
+  // cae a "<Nombre> | Vivero Nativa" para que Google no lo corte).
   const { distrito, ciudad } = datosVivero.direccion;
+  const title =
+    [`${plant.name} en ${ciudad} | ${SITE_NAME}`, `${plant.name} | ${SITE_NAME}`].find(
+      (option) => option.length <= 60,
+    ) ?? `${plant.name} | ${SITE_NAME}`;
 
   return {
     path: `/producto/${plant.slug}`,
@@ -161,7 +160,7 @@ export function productSeo(plant: Plant): PageSeo {
         "@type": "Product",
         name: plant.name,
         description: plant.description || undefined,
-        image: images,
+        image: images.length > 0 ? images : [SHARE_IMAGE],
         url,
         category: plant.category,
         brand: { "@type": "Brand", name: SITE_NAME },
@@ -179,13 +178,147 @@ export function productSeo(plant: Plant): PageSeo {
   };
 }
 
-export function creditsSeo(): PageSeo {
+export function landingSeo(page: PaginaSeo): PageSeo {
+  const url = absolute(page.path);
+  const image = absolute(page.heroImage);
+
+  const jsonLd: Record<string, unknown>[] = [
+    page.serviceType
+      ? {
+          "@context": "https://schema.org",
+          "@type": "Service",
+          name: page.h1,
+          serviceType: page.serviceType,
+          description: page.seoDescription,
+          url,
+          provider: { "@id": viveroId },
+          areaServed: { "@type": "Country", name: "Perú" },
+        }
+      : { "@context": "https://schema.org", ...viveroSchema },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Inicio", item: `${SITE_URL}/` },
+        { "@type": "ListItem", position: 2, name: page.navLabel, item: url },
+      ],
+    },
+  ];
+
+  if (page.faqs.length > 0) {
+    jsonLd.push({
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: page.faqs.map((faq) => ({
+        "@type": "Question",
+        name: faq.question,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: faq.answer,
+        },
+      })),
+    });
+  }
+
   return {
-    ...homeSeo(),
-    path: "/creditos",
-    title: `Créditos de fotos | ${SITE_NAME}`,
-    description: "Autores y licencias de las fotos referenciales del catálogo de Vivero Nativa.",
-    jsonLd: [],
+    path: page.path,
+    title: page.seoTitle,
+    description: truncate(page.seoDescription),
+    image,
+    imageAlt: page.heroImageAlt,
+    type: "website",
+    jsonLd,
+  };
+}
+
+export function blogListSeo(): PageSeo {
+  const url = absolute("/blog");
+  const cover = blogPosts[0] ? absolute(blogPosts[0].coverImage) : SHARE_IMAGE;
+
+  return {
+    path: "/blog",
+    title: `Blog de cuidados de plantas | ${SITE_NAME}`,
+    description: truncate(
+      `Guías prácticas de cuidado de plantas de interior y exterior por ${SITE_NAME} (Lurín, Lima): cómo cuidar un anturio, plantas para poca luz, riego, sustratos y más.`,
+    ),
+    image: cover,
+    imageAlt: `Blog de cuidados de plantas de ${SITE_NAME}`,
+    type: "website",
+    jsonLd: [
+      {
+        "@context": "https://schema.org",
+        "@type": "Blog",
+        name: `Blog de cuidados | ${SITE_NAME}`,
+        description: `Guías prácticas de cuidado de plantas de ${SITE_NAME}.`,
+        url,
+        inLanguage: "es-PE",
+        publisher: { "@id": viveroId },
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Inicio", item: `${SITE_URL}/` },
+          { "@type": "ListItem", position: 2, name: "Blog de cuidados", item: url },
+        ],
+      },
+    ],
+  };
+}
+
+export function blogPostSeo(post: BlogPost): PageSeo {
+  const url = absolute(post.path);
+  const image = absolute(post.coverImage);
+
+  const jsonLd: Record<string, unknown>[] = [
+    {
+      "@context": "https://schema.org",
+      "@type": "BlogPosting",
+      headline: post.title,
+      description: post.seoDescription,
+      image: [image],
+      url,
+      datePublished: post.publishedAt,
+      dateModified: post.publishedAt,
+      inLanguage: "es-PE",
+      author: { "@type": "Organization", name: SITE_NAME, url: `${SITE_URL}/` },
+      publisher: { "@id": viveroId },
+      mainEntityOfPage: { "@type": "WebPage", "@id": url },
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Inicio", item: `${SITE_URL}/` },
+        { "@type": "ListItem", position: 2, name: "Blog de cuidados", item: absolute("/blog") },
+        { "@type": "ListItem", position: 3, name: post.shortTitle, item: url },
+      ],
+    },
+  ];
+
+  if (post.faqs.length > 0) {
+    jsonLd.push({
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: post.faqs.map((faq) => ({
+        "@type": "Question",
+        name: faq.question,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: faq.answer,
+        },
+      })),
+    });
+  }
+
+  return {
+    path: post.path,
+    title: post.seoTitle,
+    description: truncate(post.seoDescription),
+    image,
+    imageAlt: post.coverAlt,
+    type: "article",
+    jsonLd,
   };
 }
 
@@ -194,6 +327,17 @@ export function notFoundSeo(): PageSeo {
     ...homeSeo(),
     path: "/404",
     title: `Página no encontrada | ${SITE_NAME}`,
+    noindex: true,
+    jsonLd: [],
+  };
+}
+
+export function creditsSeo(): PageSeo {
+  return {
+    ...homeSeo(),
+    path: "/creditos",
+    title: `Créditos de fotos | ${SITE_NAME}`,
+    description: "Autores y licencias de las fotografías de plantas usadas en este sitio.",
     noindex: true,
     jsonLd: [],
   };
@@ -221,7 +365,7 @@ export function renderHead(seo: PageSeo): string {
     seo.noindex ? "" : `<link rel="canonical" href="${url}" />`,
     `<meta property="og:site_name" content="${SITE_NAME}" />`,
     `<meta property="og:locale" content="es_PE" />`,
-    `<meta property="og:type" content="${seo.type === "product" ? "product" : "website"}" />`,
+    `<meta property="og:type" content="${seo.type}" />`,
     `<meta property="og:title" content="${escapeHtml(seo.title)}" />`,
     `<meta property="og:description" content="${escapeHtml(seo.description)}" />`,
     `<meta property="og:url" content="${url}" />`,
@@ -233,12 +377,25 @@ export function renderHead(seo: PageSeo): string {
   return lines.filter(Boolean).join("\n    ");
 }
 
-// Mapa del sitio. Las plantas nuevas se añaden solas: basta con agregarlas a
-// src/data/plantas.ts y poner sus fotos en public/Web. Para una página nueva
-// (por ejemplo /nosotros), añádela a la lista `pages` de esta función.
+// Mapa del sitio. Las plantas nuevas y páginas SEO se añaden solas.
 export function renderSitemap(lastmod: string): string {
   const pages = [
     { loc: `${SITE_URL}/`, images: [SHARE_IMAGE] },
+    {
+      loc: absolute("/blog"),
+      images: blogPosts[0] ? [absolute(blogPosts[0].coverImage)] : [SHARE_IMAGE],
+    },
+    ...blogPosts.map((post) => ({
+      loc: absolute(post.path),
+      images: [
+        absolute(post.coverImage),
+        ...post.sections.filter((s) => s.image).map((s) => absolute(s.image!)),
+      ],
+    })),
+    ...paginasSeo.map((page) => ({
+      loc: absolute(page.path),
+      images: [absolute(page.heroImage)],
+    })),
     ...catalogo.map((plant) => ({
       loc: absolute(`/producto/${plant.slug}`),
       images: plant.images.map(absolute),
@@ -246,13 +403,20 @@ export function renderSitemap(lastmod: string): string {
   ];
 
   const urls = pages
-    .map(
-      (page) => `  <url>
-    <loc>${page.loc}</loc>
-    <lastmod>${lastmod}</lastmod>
-${page.images.map((img) => `    <image:image><image:loc>${img}</image:loc></image:image>`).join("\n")}
-  </url>`,
-    )
+    .map((page) => {
+      const imageLines = page.images
+        .map((img) => `    <image:image><image:loc>${img}</image:loc></image:image>`)
+        .join("\n");
+      return [
+        "  <url>",
+        `    <loc>${page.loc}</loc>`,
+        `    <lastmod>${lastmod}</lastmod>`,
+        imageLines,
+        "  </url>",
+      ]
+        .filter(Boolean)
+        .join("\n");
+    })
     .join("\n");
 
   return `<?xml version="1.0" encoding="UTF-8"?>

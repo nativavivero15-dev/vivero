@@ -34,6 +34,9 @@ function Header() {
           <a href={`/#${SECTION_IDS.catalogo}`} className={navLink}>
             Catálogo
           </a>
+          <Link to="/blog" className={navLink}>
+            Blog
+          </Link>
           <a href={`/#${SECTION_IDS.contacto}`} className={navLink}>
             Contacto
           </a>
