@@ -35,7 +35,7 @@ export const inventario: ItemInventario[] = [
     "categoria": "Interior",
     "nombre": "Anturio",
     "precios": [
-      25
+      35
     ],
     "nombreCientifico": "Anthurium andraeanum",
     "descripcion": "El Anturio destaca por sus flores rojas brillantes con forma de corazón que duran mucho tiempo. Es ideal para dar color a interiores con buena luz.",
@@ -834,14 +834,14 @@ export const inventario: ItemInventario[] = [
     "categoria": "Interior",
     "nombre": "Anturio Amarillo",
     "precios": [
-      25
+      35
     ]
   },
   {
     "categoria": "Interior",
     "nombre": "Anturio Chocolate",
     "precios": [
-      25
+      35
     ]
   },
   {
@@ -855,21 +855,21 @@ export const inventario: ItemInventario[] = [
     "categoria": "Interior",
     "nombre": "Anturio Morado",
     "precios": [
-      25
+      35
     ]
   },
   {
     "categoria": "Interior",
     "nombre": "Anturio Rojo",
     "precios": [
-      25
+      35
     ]
   },
   {
     "categoria": "Interior",
     "nombre": "Anturio Rosado",
     "precios": [
-      25
+      35
     ]
   },
   {
